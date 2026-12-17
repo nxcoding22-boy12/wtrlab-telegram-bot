@@ -1,0 +1,38 @@
+name: WTR-Lab Scraper
+
+on:
+  workflow_dispatch:
+    inputs:
+      chapter_url:
+        description: "WTR-Lab chapter or novel page URL"
+        required: true
+        type: string
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests beautifulsoup4
+
+      - name: Run scraper test
+        env:
+          TARGET_URL: ${{ inputs.chapter_url }}
+        run: python scraper_test.py
+
+      - name: Upload scraped output
+        uses: actions/upload-artifact@v4
+        with:
+          name: scraped-chapter
+          path: output/
+          
